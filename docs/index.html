@@ -50,7 +50,7 @@ details{padding:25px 0}summary{cursor:pointer;font:24px Georgia}
 .how{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:20px}
 .how h3{font-size:18px;margin:6px 0}.n{color:var(--red);font:bold 16px var(--mono)}
 footer{border-top:1px solid var(--line);padding:20px 0 45px;overflow-wrap:anywhere}
-@media(max-width:740px){.board,.how{grid-template-columns:1fr}aside{border:0;padding:18px 0 0}.plan{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:6px}.plan li{flex:0 0 83%;scroll-snap-align:start}.plan button{background:#eeecdf}section#work{padding:20px 0}.card{padding:16px}.top{padding:24px 0}.progress{width:100%}header{padding:14px 0}header b{font-size:25px}.versions{overflow-wrap:anywhere}}
+@media(max-width:740px){.board,.how{grid-template-columns:minmax(0,1fr)}.board>*{min-width:0}.card{overflow-wrap:anywhere}.plan li{min-width:0}aside{border:0;padding:18px 0 0}.plan{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:6px}.plan li{flex:0 0 83%;scroll-snap-align:start}.plan button{background:#eeecdf}section#work{padding:20px 0}.card{padding:16px}.top{padding:24px 0}.progress{width:100%}header{padding:14px 0}header b{font-size:25px}.versions{overflow-wrap:anywhere}}
 @media print{.actions,header a,#clear,#all{display:none}.card{break-inside:avoid}}
 </style>
 </head>
