@@ -23,3 +23,27 @@ jobs:
         run: go run ./cmd/depbrief eval
       - name: Demo
         run: go run ./cmd/depbrief demo
+      - name: Exercise the sample review in Chrome
+        run: |
+          cp docs/index.html /tmp/brief.html
+          cat >> /tmp/brief.html <<'EOF'
+          <script>
+          function expect(value) { if (!value) throw Error('Unexpected plan state') }
+          const el = selector => document.querySelector(selector)
+          expect(el('#cards h3').textContent.includes('lodash'))
+          el('#review').click()
+          el('#advance').click()
+          expect(el('#cards h3').textContent.includes('react'))
+          expect(!el('#review').checked)
+          el('#advance').click()
+          expect(el('#cards').children.length === 2)
+          el('#all').click()
+          expect(el('#cards').children.length === 6)
+          expect(el('progress').value === 1)
+          el('#clear').click()
+          expect(el('progress').value === 0)
+          document.body.dataset.result='passed'
+          </script>
+          EOF
+          google-chrome --headless --disable-gpu --dump-dom file:///tmp/brief.html > /tmp/rendered.html
+          grep -q '<body data-result="passed">' /tmp/rendered.html
