@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>depbrief live demo</title>
+<meta name="description" content="Dependency changelog summariser with upgrade risk planning. Sample brief with grouped summary and ordered plan.">
+<style>
+  :root{
+    --ink:#141a2e; --muted:#4c5570; --card:#ffffff; --line:#e2e7f2;
+    --indigo:#3b2fb8; --cyan:#0e9bb5; --amber:#e08a00; --red:#c0272d;
+    --green:#1c7a45; --violet:#7a3fd1;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:#f4f6fc;line-height:1.55}
+  a{color:var(--indigo)}
+  :focus-visible{outline:3px solid var(--amber);outline-offset:2px;border-radius:.35rem}
+  .hero{position:relative;overflow:hidden;color:#fff;padding:3.2rem 1.25rem 2.6rem;
+    background:linear-gradient(125deg,#1d1660 0%,var(--indigo) 42%,var(--cyan) 100%)}
+  .hero::before,.hero::after{content:"";position:absolute;border-radius:50%;filter:blur(2px);opacity:.35}
+  .hero::before{width:340px;height:340px;right:-90px;top:-140px;background:radial-gradient(circle,#ffd166,transparent 70%)}
+  .hero::after{width:280px;height:280px;left:-70px;bottom:-150px;background:radial-gradient(circle,#5eead4,transparent 70%)}
+  .hero-inner{position:relative;max-width:62rem;margin:0 auto}
+  .eyebrow{text-transform:uppercase;letter-spacing:.14em;font-size:.78rem;font-weight:700;color:#c7d2fe;margin:0 0 .5rem}
+  h1{font-size:clamp(2.2rem,6vw,3.4rem);margin:0 0 .6rem;line-height:1.05}
+  .lede{font-size:clamp(1rem,2.6vw,1.2rem);max-width:42rem;margin:0;color:#e6eaff}
+  .verdict{margin-top:1.4rem;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);
+    border-radius:1rem;padding:1rem 1.15rem;backdrop-filter:blur(4px);max-width:46rem}
+  .verdict strong{color:#ffd166}
+  main{max-width:62rem;margin:0 auto;padding:1.5rem 1.25rem 3rem}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5rem,1fr));gap:.9rem;margin:-2.2rem 0 1.6rem;position:relative}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:1rem;padding:1rem;
+    box-shadow:0 10px 28px rgba(29,22,96,.10)}
+  .stat .num{font-size:1.9rem;font-weight:800;line-height:1}
+  .stat .label{color:var(--muted);font-size:.86rem;margin-top:.35rem}
+  .stat.red .num{color:var(--red)} .stat.amber .num{color:var(--amber)}
+  .stat.green .num{color:var(--green)} .stat.violet .num{color:var(--violet)}
+  h2{font-size:1.45rem;margin:2rem 0 .8rem}
+  .filters{display:flex;flex-wrap:wrap;gap:.5rem;margin:0 0 1rem}
+  .filters button{border:1.5px solid var(--indigo);background:#fff;color:var(--indigo);
+    border-radius:999px;padding:.42rem 1rem;font:inherit;font-weight:650;cursor:pointer;
+    transition:background .18s ease,color .18s ease,transform .18s ease}
+  .filters button:hover{transform:translateY(-1px)}
+  .filters button[aria-pressed="true"]{background:var(--indigo);color:#fff}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(16.5rem,1fr));gap:1rem}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:1.1rem;padding:1.15rem;
+    box-shadow:0 8px 24px rgba(29,22,96,.07);transition:transform .18s ease,box-shadow .18s ease}
+  .card:hover{transform:translateY(-3px);box-shadow:0 14px 32px rgba(29,22,96,.13)}
+  .card h3{margin:0;font-size:1.2rem}
+  .versions{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.95rem;margin:.45rem 0}
+  .versions .arrow{color:var(--cyan);font-weight:800}
+  .badge{display:inline-block;border-radius:999px;padding:.12rem .65rem;font-size:.78rem;font-weight:750;vertical-align:middle}
+  .badge.security{background:#fde8e8;color:var(--red)}
+  .badge.major{background:#efe7fd;color:var(--violet)}
+  .badge.safe{background:#e2f4e9;color:var(--green)}
+  .badge.added{background:#e0f2f7;color:#0b6e82}
+  .badge.removed{background:#fdf0dc;color:#92580a}
+  .riskbar{height:.6rem;background:#e8ecf6;border-radius:999px;overflow:hidden;margin:.7rem 0 .35rem}
+  .riskbar span{display:block;height:100%;border-radius:999px;width:0;transition:width 1s ease}
+  .riskline{font-size:.88rem;color:var(--muted)}
+  .riskline strong{color:var(--ink)}
+  .card ul{margin:.7rem 0 0;padding-left:1.15rem}
+  .card li{margin:.3rem 0}
+  .plan{list-style:none;margin:0;padding:0;display:grid;gap:.9rem}
+  .plan li{background:var(--card);border:1px solid var(--line);border-left:.45rem solid var(--cyan);
+    border-radius:1rem;padding:1rem 1.15rem;box-shadow:0 8px 24px rgba(29,22,96,.06)}
+  .plan li:first-child{border-left-color:var(--red)}
+  .plan li:nth-child(2){border-left-color:var(--violet)}
+  .plan .step{font-weight:800}
+  .plan .deps{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--indigo)}
+  .plan p{margin:.4rem 0 0;color:var(--muted)}
+  .how{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:1rem}
+  .how .card p{margin:.4rem 0 0;color:var(--muted)}
+  .how .n{display:inline-flex;align-items:center;justify-content:center;width:2rem;height:2rem;
+    border-radius:50%;background:linear-gradient(135deg,var(--indigo),var(--cyan));color:#fff;font-weight:800}
+  footer{max-width:62rem;margin:0 auto;padding:0 1.25rem 2.5rem;color:var(--muted)}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none !important;animation:none !important}
+  }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <p class="eyebrow">Dependency changelog summariser</p>
+    <h1>depbrief</h1>
+    <p class="lede">Compare two manifests, join every changed dependency to the
+    changelog releases it crosses, score the upgrade risk, and land the updates
+    in a safe order.</p>
+    <p class="verdict"><strong>Sample verdict:</strong> 6 dependency changes,
+    1 security fix to land first, 2 breaking changes needing migration work.
+    Follow the plan order.</p>
+  </div>
+</header>
+
+<main>
+  <section class="stats" aria-label="Sample summary">
+    <div class="stat"><div class="num">6</div><div class="label">dependency changes</div></div>
+    <div class="stat red"><div class="num">1</div><div class="label">security fix, urgent</div></div>
+    <div class="stat violet"><div class="num">2</div><div class="label">breaking changes</div></div>
+    <div class="stat amber"><div class="num">86</div><div class="label">highest risk, react</div></div>
+    <div class="stat green"><div class="num">2</div><div class="label">safe batch updates</div></div>
+  </section>
+
+  <h2>Version cards</h2>
+  <div class="filters" role="group" aria-label="Filter changes by group">
+    <button type="button" data-filter="all" aria-pressed="true">All changes</button>
+    <button type="button" data-filter="security" aria-pressed="false">Security first</button>
+    <button type="button" data-filter="major" aria-pressed="false">Major migration</button>
+    <button type="button" data-filter="safe" aria-pressed="false">Safe batch</button>
+    <button type="button" data-filter="added" aria-pressed="false">Added</button>
+    <button type="button" data-filter="removed" aria-pressed="false">Removed</button>
+  </div>
+  <p class="sr" aria-live="polite" id="filter-status"></p>
+  <section class="grid" id="cards" aria-label="Dependency changes"></section>
+
+  <h2>Upgrade plan</h2>
+  <ol class="plan">
+    <li>
+      <span class="step">1. Security fixes first</span>
+      <span class="deps">lodash</span>
+      <p>Land on its own branch. Confirm the fixed version is the one being taken,
+      then check the vulnerable version is gone from the lockfile.</p>
+    </li>
+    <li>
+      <span class="step">2. Major migrations, one at a time</span>
+      <span class="deps">react</span>
+      <p>Work the breaking entries as a migration checklist: legacy context API
+      removal, ref as a prop. Full test suite plus a manual pass after.</p>
+    </li>
+    <li>
+      <span class="step">3. Safe batch</span>
+      <span class="deps">axios, vite</span>
+      <p>Documented minor steps with no breaking entries. Batch together and run
+      the full test suite once.</p>
+    </li>
+    <li>
+      <span class="step">4. Added dependencies</span>
+      <span class="deps">date-fns</span>
+      <p>Confirm need, license, and maintenance. Check the lockfile diff for
+      unexpected transitive additions.</p>
+    </li>
+    <li>
+      <span class="step">5. Removed dependencies</span>
+      <span class="deps">moment</span>
+      <p>Search for remaining imports, including dynamic ones, then run a clean
+      install from scratch.</p>
+    </li>
+  </ol>
+
+  <h2>How it works</h2>
+  <section class="how">
+    <div class="card">
+      <span class="n">1</span>
+      <h3>Read both manifests</h3>
+      <p>package.json, go.mod, Cargo.toml, and pyproject.toml, with dev groups,
+      indirect markers, and range specs kept intact.</p>
+    </div>
+    <div class="card">
+      <span class="n">2</span>
+      <h3>Join the changelogs</h3>
+      <p>Each changed dependency is matched to the releases crossed between its
+      old and new versions. Entries classify as breaking, security, deprecated,
+      removed, added, changed, or fixed.</p>
+    </div>
+    <div class="card">
+      <span class="n">3</span>
+      <h3>Score the risk</h3>
+      <p>Step size, breaking entries, prerelease targets, and missing coverage
+      build a 0 to 100 score. Unknown coverage never reads as safe.</p>
+    </div>
+    <div class="card">
+      <span class="n">4</span>
+      <h3>Plan the order</h3>
+      <p>Security first, majors one at a time, safe steps batched. Every group
+      carries its own verification step.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>Sample data from the built in demo. Source and full brief:
+  <a href="https://github.com/mekala27-45/depbrief">github.com/mekala27-45/depbrief</a></p>
+</footer>
+
+<script>
+"use strict";
+var changes = [
+  {name:"lodash", group:"security", badge:"Security fixes first",
+   from:"^4.17.20", to:"^4.17.21", step:"patch step, release 4.17.21",
+   risk:10, grade:"low", urgency:"urgent", coverage:"full", color:"#c0272d",
+   entries:["Security: fix command injection in the template function (CVE-2021-23337)."]},
+  {name:"react", group:"major", badge:"Major migration",
+   from:"^18.2.0", to:"^19.0.0", step:"major step, releases 19.0.0 and 18.3.0",
+   risk:86, grade:"critical", urgency:"high", coverage:"full", color:"#7a3fd1",
+   entries:["Breaking: removed the legacy context API. Migrate to createContext.",
+            "Breaking: ref as a prop replaces forwardRef for function components.",
+            "Deprecated: defaultProps on function components, string refs."]},
+  {name:"axios", group:"safe", badge:"Safe batch",
+   from:"^1.6.0", to:"^1.7.0", step:"minor step, release 1.7.0",
+   risk:20, grade:"moderate", urgency:"normal", coverage:"full", color:"#1c7a45",
+   entries:["Added fetch adapter support behind a flag. No breaking entries."]},
+  {name:"vite", group:"safe", badge:"Safe batch, dev",
+   from:"^5.0.0", to:"^5.4.0", step:"minor step, release 5.4.0",
+   risk:12, grade:"low", urgency:"low", coverage:"full", color:"#1c7a45",
+   entries:["Added environment API preview. Dev dependency, risk discounted."]},
+  {name:"date-fns", group:"added", badge:"Added",
+   from:"", to:"^3.6.0", step:"new dependency",
+   risk:10, grade:"low", urgency:"normal", coverage:"not needed", color:"#0e9bb5",
+   entries:["Check license, maintenance, and install scripts before merging."]},
+  {name:"moment", group:"removed", badge:"Removed",
+   from:"^2.29.4", to:"", step:"removed dependency",
+   risk:15, grade:"low", urgency:"normal", coverage:"not needed", color:"#e08a00",
+   entries:["Confirm nothing imports it at runtime, including dynamic imports."]}
+];
+
+var cardsEl = document.getElementById("cards");
+var statusEl = document.getElementById("filter-status");
+
+function render(filter) {
+  cardsEl.innerHTML = "";
+  var shown = 0;
+  changes.forEach(function (change) {
+    if (filter !== "all" && change.group !== filter) { return; }
+    shown++;
+    var card = document.createElement("article");
+    card.className = "card";
+
+    var title = document.createElement("h3");
+    title.textContent = change.name + " ";
+    var badge = document.createElement("span");
+    badge.className = "badge " + change.group;
+    badge.textContent = change.badge;
+    title.appendChild(badge);
+    card.appendChild(title);
+
+    var versions = document.createElement("p");
+    versions.className = "versions";
+    if (change.from && change.to) {
+      versions.textContent = change.from + " ";
+      var arrow = document.createElement("span");
+      arrow.className = "arrow";
+      arrow.textContent = "\u2192";
+      versions.appendChild(arrow);
+      versions.appendChild(document.createTextNode(" " + change.to));
+    } else {
+      versions.textContent = change.to || change.from;
+    }
+    card.appendChild(versions);
+
+    var step = document.createElement("p");
+    step.className = "riskline";
+    step.textContent = change.step + ", changelog coverage " + change.coverage;
+    card.appendChild(step);
+
+    var bar = document.createElement("div");
+    bar.className = "riskbar";
+    bar.setAttribute("role", "img");
+    bar.setAttribute("aria-label", "Risk " + change.risk + " of 100, " + change.grade);
+    var fill = document.createElement("span");
+    fill.style.background = change.color;
+    bar.appendChild(fill);
+    card.appendChild(bar);
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () { fill.style.width = change.risk + "%"; });
+    });
+
+    var risk = document.createElement("p");
+    risk.className = "riskline";
+    var strong = document.createElement("strong");
+    strong.textContent = "Risk " + change.risk + " of 100 (" + change.grade + ")";
+    risk.appendChild(strong);
+    risk.appendChild(document.createTextNode(", urgency " + change.urgency));
+    card.appendChild(risk);
+
+    var list = document.createElement("ul");
+    change.entries.forEach(function (entry) {
+      var item = document.createElement("li");
+      item.textContent = entry;
+      list.appendChild(item);
+    });
+    card.appendChild(list);
+    cardsEl.appendChild(card);
+  });
+  statusEl.textContent = shown + " of " + changes.length + " changes shown";
+}
+
+var buttons = document.querySelectorAll(".filters button");
+buttons.forEach(function (button) {
+  button.addEventListener("click", function () {
+    buttons.forEach(function (other) { other.setAttribute("aria-pressed", "false"); });
+    button.setAttribute("aria-pressed", "true");
+    render(button.getAttribute("data-filter"));
+  });
+});
+
+render("all");
+</script>
+</body>
+</html>
