@@ -30,6 +30,10 @@ jobs:
           <script>
           function expect(value) { if (!value) throw Error('Unexpected plan state') }
           const el = selector => document.querySelector(selector)
+          function checkWidth(){
+            expect(document.documentElement.scrollWidth <= document.documentElement.clientWidth)
+          }
+          checkWidth()
           expect(el('#cards h3').textContent.includes('lodash'))
           el('#review').click()
           el('#advance').click()
@@ -39,11 +43,14 @@ jobs:
           expect(el('#cards').children.length === 2)
           el('#all').click()
           expect(el('#cards').children.length === 6)
+          checkWidth()
           expect(el('progress').value === 1)
           el('#clear').click()
           expect(el('progress').value === 0)
           document.body.dataset.result='passed'
           </script>
           EOF
-          google-chrome --headless --disable-gpu --dump-dom file:///tmp/brief.html > /tmp/rendered.html
-          grep -q '<body data-result="passed">' /tmp/rendered.html
+          for size in 390,844 1280,900; do
+            google-chrome --headless --disable-gpu --window-size="$size" --dump-dom file:///tmp/brief.html > /tmp/rendered.html
+            grep -q '<body data-result="passed">' /tmp/rendered.html
+          done
